@@ -74,7 +74,7 @@ The reasoning, trade-offs and known limits are in [docs/architecture.md](docs/ar
 
 ## Roadmap (studying)
 
-I am currently studying these topics. They are next steps, not something this repository implements or experience I claim:
+These are study topics, not production experience:
 
-- **Kubernetes**: run this image on a local cluster, using `/health` for probes.
-- **Terraform**: describe a small environment for this API as code.
+- **Kubernetes**: study lab in [labs/kubernetes](labs/kubernetes/README.md) (in Portuguese), with manifests to run this API on a local cluster and five troubleshooting exercises.
+- **Terraform**: next step. Describe a small environment for this API as code.

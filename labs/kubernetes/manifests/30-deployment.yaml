@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devops-lab
+  namespace: devops-lab
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: devops-lab
+  template:
+    metadata:
+      labels:
+        app: devops-lab
+    spec:
+      containers:
+        - name: api
+          image: devops-lab:local
+          # A imagem é carregada direto no cluster, não vem de um registry.
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: devops-lab-config
+          env:
+            - name: EXEMPLO_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: devops-lab-secret-exemplo
+                  key: EXEMPLO_TOKEN
+          # Falhou: o pod sai do Service, mas continua rodando.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+          # Falhou: o container é reiniciado.
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
