@@ -9,7 +9,7 @@ run:
 	docker compose up --build
 
 test: $(VENV)/.installed
-	$(BIN)/pytest
+	$(BIN)/pytest --cov
 
 lint: $(VENV)/.installed
 	$(BIN)/ruff check .

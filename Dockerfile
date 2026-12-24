@@ -1,10 +1,10 @@
-FROM python:3.14-slim AS builder
+FROM python:3.14.11-slim-trixie AS builder
 # Install from outside the venv, so it does not carry a second copy of pip.
 RUN python -m venv --without-pip /venv
 COPY requirements.txt .
 RUN pip --python /venv/bin/python install --no-cache-dir -r requirements.txt
 
-FROM python:3.14-slim
+FROM python:3.14.11-slim-trixie
 ENV PATH=/venv/bin:$PATH \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1

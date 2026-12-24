@@ -54,7 +54,7 @@ Interactive API docs: <http://localhost:8000/docs>. To change the port or log le
 Requires Python 3.14 and Make. The first command creates `.venv` and installs the dependencies.
 
 ```bash
-make test       # pytest
+make test       # pytest with a coverage report
 make lint       # ruff (lint and format)
 make security   # bandit and pip-audit
 make build      # Docker image
@@ -67,14 +67,33 @@ CI runs these same targets.
 - **FastAPI**: input validation and API docs come from type hints, which keeps the app code small.
 - **Business rule as a pure function**: `app/shipping.py` knows nothing about HTTP.
 - **Multi-stage Dockerfile**: the final stage receives only the installed dependencies and the app code.
-- **Non-root container**: limits what a compromised process can do.
+- **Restricted container**: non-root, and Compose also makes the filesystem read-only and drops all Linux capabilities.
+- **Pinned versions**: direct dependencies, the base image tag and the CI actions are fixed, so updates are deliberate.
 - **Makefile as the single entry point**: local and CI commands cannot drift apart.
 
 The reasoning, trade-offs and known limits are in [docs/architecture.md](docs/architecture.md).
 
-## Roadmap (studying)
+## Study material
 
-These are study topics, not production experience:
+| Path | Content |
+|---|---|
+| [labs/kubernetes](labs/kubernetes/README.md) | Local cluster manifests and five troubleshooting exercises (in Portuguese) |
+| [study/flashcards.tsv](study/flashcards.tsv) | 30 Anki flashcards on the topics of this project (in Portuguese) |
+| [docs/release-checklist.md](docs/release-checklist.md) | Steps to follow before publishing changes |
 
-- **Kubernetes**: study lab in [labs/kubernetes](labs/kubernetes/README.md) (in Portuguese), with manifests to run this API on a local cluster and five troubleshooting exercises.
-- **Terraform**: next step. Describe a small environment for this API as code.
+## What I learned
+
+I built this lab to study, so these are a learner's notes:
+
+1. **A pod can fail before the application starts.** With `ImagePullBackOff` there are no application logs to read. The answer is in the pod events.
+2. **A Service finds pods by label.** I first assumed its selector was related to the image name. It is not, and Kubernetes gives no warning when a selector matches nothing.
+3. **"Running" does not mean "configured".** I had a ConfigMap that no container used. Nothing failed, and the setting was silently ignored. Now I check what actually reached the container.
+4. **Measure before setting a memory limit.** The API peaked at about 46 MiB, so a 24Mi limit killed it every time. A limit equal to the peak would leave no margin.
+5. **Git history is public too.** Before publishing, I had to check the author email in the commits, not only the files.
+
+## Next steps
+
+This is a study plan. I have no production experience with either tool.
+
+- **Kubernetes, from January 2027**: redo the exercises in [labs/kubernetes](labs/kubernetes/README.md) (in Portuguese) without notes, then go deeper into each concept.
+- **Terraform, after that**: learn the basics and describe a small environment for this API as code. There is no Terraform in this repository yet.

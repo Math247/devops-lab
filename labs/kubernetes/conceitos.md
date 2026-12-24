@@ -138,6 +138,26 @@ Neste laboratório, a API recém-iniciada chegou a cerca de 45 MiB. Por isso os 
 - Pedir mais do que qualquer nó oferece: o pod fica em `Pending`.
 - Usar `kubectl top` no kind e receber erro. Ele depende do metrics-server, que não vem instalado.
 
+## securityContext
+
+Define com que permissões o container roda. Nos manifests base, ele não pode ser root, ganhar privilégios nem gravar no próprio disco.
+
+```bash
+kl get deployment devops-lab -o jsonpath='{.spec.template.spec.containers[0].securityContext}'
+```
+
+Para ver o efeito, tente gravar um arquivo. O erro `Read-only file system` é o esperado:
+
+```bash
+kl exec deployment/devops-lab -- touch /tmp/teste
+```
+
+Os exercícios não usam `securityContext`, para manter cada manifest focado no problema a resolver.
+
+**Erros comuns**
+- Usar `runAsNonRoot: true` com uma imagem que roda como root. O pod para em `CreateContainerConfigError`.
+- Ativar `readOnlyRootFilesystem` numa aplicação que grava arquivos temporários. Ela precisa de um volume para isso.
+
 ## Roteiro para investigar
 
 1. `kl get pods`: qual é o status? Está pronto? Reiniciou?

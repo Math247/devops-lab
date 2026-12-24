@@ -1,0 +1,30 @@
+Docker: o que é um build multi-stage?	Um Dockerfile com mais de um FROM. Um estágio prepara os arquivos, e o final copia só o necessário para rodar.
+Docker: qual é a principal vantagem do multi-stage?	Separar o que é preciso para construir do que é preciso para rodar. Compiladores, por exemplo, não chegam à imagem final.
+Docker: o que faz COPY --from=builder?	Copia arquivos de outro estágio do build, em vez de copiar da sua máquina.
+Docker: por que copiar requirements.txt antes do código?	Para aproveitar o cache. Se só o código mudar, a camada das dependências não é refeita.
+Docker: por que rodar o container como não-root?	Se a aplicação for invadida, o atacante tem menos permissões. Reduz o impacto, mas não impede a invasão.
+Docker: multi-stage sempre reduz muito a imagem?	Não. Se as dependências já vêm prontas (wheels), o ganho é pequeno. Ele cresce quando o build precisa de compilador.
+Docker: para que serve o .dockerignore?	Define o que não entra no contexto do build. Evita levar .env, .git e arquivos inúteis para a imagem.
+CI/CD: o que é integração contínua (CI)?	Verificar cada mudança automaticamente, com lint, testes e build, para achar problemas cedo.
+CI/CD: qual a diferença entre entrega e implantação contínua?	Na entrega, a versão fica pronta e alguém aprova a publicação. Na implantação, ela vai para produção automaticamente.
+CI/CD: o que faz "permissions: contents: read" no GitHub Actions?	Limita o token do workflow a ler o repositório. É o princípio do menor privilégio.
+CI/CD: por que fixar uma action pelo commit, e não pela tag?	A tag pode ser movida para outro código. O hash do commit aponta sempre para o mesmo conteúdo.
+CI/CD: qual a diferença entre bandit e pip-audit?	O bandit procura padrões inseguros no nosso código. O pip-audit procura vulnerabilidades conhecidas nas dependências.
+CI/CD: por que o pip-audit pode falhar sem mudança no código?	Porque uma vulnerabilidade nova foi divulgada. O código é o mesmo, mas o risco conhecido mudou.
+CI/CD: 100% de cobertura garante que não há bugs?	Não. Mostra que o código foi executado, não que o resultado foi conferido.
+Kubernetes: o que acontece quando a readiness probe falha?	O pod deixa de receber tráfego do Service, mas não é reiniciado.
+Kubernetes: o que acontece quando a liveness probe falha?	Depois de algumas falhas seguidas, o container é reiniciado.
+Kubernetes: por que a liveness não deve depender do banco de dados?	Se o banco cair, todos os pods reiniciam sem necessidade, e isso não conserta o banco.
+Kubernetes: qual a diferença entre request e limit?	Request é o que o pod reserva, usado para escolher o nó. Limit é o máximo que o container pode usar.
+Kubernetes: o que acontece ao passar do limite de memória?	O container é encerrado com OOMKilled, código 137.
+Kubernetes: o que acontece ao passar do limite de CPU?	O container fica mais lento (throttling), mas não é encerrado.
+Kubernetes: como escolher um limite de memória?	Medir o pico de uso, dar folga e revisar sob carga. Um limite igual ao pico não deixa margem.
+Observabilidade: quais são os três sinais clássicos?	Métricas, logs e traces.
+Observabilidade: qual a diferença entre métrica e log?	A métrica é um número ao longo do tempo, boa para alertas. O log descreve um evento, bom para investigar.
+Observabilidade: o que é um counter no Prometheus?	Uma métrica que só aumenta e zera quando o processo reinicia. Exemplo: total de requisições.
+Observabilidade: por que não usar a URL crua como label de métrica?	Cada valor diferente cria uma série nova. URLs aleatórias criariam séries sem limite.
+Observabilidade: para que serve o endpoint /health?	Permite que o Docker ou o Kubernetes verifique se a aplicação responde.
+Segredos: base64 protege um Secret do Kubernetes?	Não. É codificação, não criptografia: qualquer um que leia o Secret consegue decodificar o valor.
+Segredos: o que deve ter num .env.example?	Os nomes das variáveis com valores fictícios. O .env real fica fora do Git.
+Segredos: commitei um segredo. Basta apagar o arquivo?	Não, ele continua no histórico. Primeiro, revogue e troque o segredo; depois, limpe o histórico.
+Segredos: por que não passar um segredo por ARG ou ENV no Dockerfile?	O valor pode ficar gravado no histórico ou na configuração da imagem. Use secrets do BuildKit ou injete na execução.
