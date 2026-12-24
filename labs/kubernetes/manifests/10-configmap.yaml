@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: devops-lab-config
+  namespace: devops-lab
+data:
+  # Lido pelo uvicorn. Com "warning", as linhas de acesso somem dos logs.
+  UVICORN_LOG_LEVEL: warning
