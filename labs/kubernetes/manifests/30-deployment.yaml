@@ -13,6 +13,12 @@ spec:
       labels:
         app: devops-lab
     spec:
+      # A API não conversa com o Kubernetes, então não precisa da credencial.
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: api
           image: devops-lab:local
@@ -43,6 +49,11 @@ spec:
               port: http
             initialDelaySeconds: 10
             periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
           resources:
             requests:
               cpu: 50m

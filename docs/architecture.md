@@ -32,7 +32,15 @@ By default, a container process runs as root. If an attacker exploits the applic
 
 The process runs as UID 10001, which has no special permissions. The application files belong to root, so the process can read its own code but not change it. Port 8000 is used because it needs no privileges.
 
-Non-root reduces the impact of a breach; it does not prevent one. A read-only filesystem and dropped Linux capabilities would be the next steps.
+`docker-compose.yml` adds three more restrictions: a read-only filesystem, no Linux capabilities, and no way to gain new privileges. The API can accept them because it writes nothing to disk. They belong to Compose, not to the image, so a plain `docker run` does not apply them.
+
+All of this reduces the impact of a breach; it does not prevent one.
+
+## What the tests cover
+
+The tests call the API over its HTTP interface and check valid requests, the exact limits of the business rule, invalid input, unexpected errors and the metrics.
+
+Line and branch coverage is 100%, and `make test` fails below 90%. **That number alone proves little.** It was already 100% before the last round of tests, yet five of eight bugs added on purpose went unnoticed, such as counting a server error as a success. The current tests catch all eight. Coverage shows which code ran, not whether the result was checked.
 
 ## What CI guarantees
 
@@ -41,22 +49,28 @@ The pipeline runs on every pull request and on every push to `main`. Any failing
 | Step | What it catches |
 |---|---|
 | ruff | Style, unused code and common mistakes |
-| pytest | Broken endpoints, business rule or input validation |
+| pytest | Broken endpoints, business rule or input validation, and coverage below 90% |
 | bandit | Insecure patterns in our own code |
 | pip-audit | Known vulnerabilities in the runtime dependencies |
 | docker build | A broken Dockerfile or missing files |
 | start and wait for healthy | An image that builds but does not start |
 
-The image is only built if the checks pass. The workflow token is read-only, because the pipeline never writes to the repository.
+The image is only built if the checks pass. The workflow token is read-only, because the pipeline never writes to the repository, and it is not kept on disk after the checkout. Actions are pinned by commit, because a tag can be moved to different code.
 
 ### What CI does not guarantee
 
 - **No deployment.** The image is not pushed to a registry or deployed.
 - **No scan of operating system packages.** pip-audit only covers Python. An image scanner such as Trivy would cover the rest.
-- **Not fully reproducible.** Direct dependencies are pinned, but their own dependencies, the base image and the actions (pinned by major version) can change between builds. A lock file and pinned digests would fix this, at the cost of more update work.
+- **Not fully reproducible.** Direct dependencies and the base image tag are pinned, but the dependencies of those dependencies can change between builds, and a tag can be rebuilt. A lock file and an image digest would fix this.
+- **No automatic updates.** Pinned versions do not receive security fixes by themselves. Someone has to update them, or a tool such as Dependabot has to be enabled.
+- **No check of the Kubernetes lab.** The manifests and exercise scripts are study material and were only validated locally.
 - **pip-audit can fail without a code change**, when a new vulnerability is published. That is intended: the code did not change, but the risk did.
 - **It does not block a merge by itself.** That requires branch protection in the GitHub repository settings.
 
 ## Configuration and secrets
 
 The application needs no secrets. `.env.example` documents the two optional settings, and real `.env` files are ignored by both Git and Docker. Compose publishes the port on `127.0.0.1` only, so the API is not exposed to the local network.
+
+The only Secret in the repository is a labelled example in the Kubernetes lab. Its value is fictional and the API does not use it.
+
+The API has no authentication, and `/metrics` is open to anyone who can reach it. That is acceptable for a local lab, but not for a public service.

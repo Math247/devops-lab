@@ -6,3 +6,7 @@ services:
       - "127.0.0.1:${APP_PORT:-8000}:8000"
     environment:
       UVICORN_LOG_LEVEL: ${LOG_LEVEL:-info}
+    # The API writes nothing to disk and needs no special privileges.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
